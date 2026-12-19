@@ -177,6 +177,31 @@ def parse_availability(value: str):
     return result
 
 
+def normalize_availability_slots(raw_slots) -> str:
+    if not isinstance(raw_slots, list) or not 1 <= len(raw_slots) <= 3:
+        raise ValueError("请提供 1 至 3 个工作时段")
+    normalized = []
+    for slot in raw_slots:
+        if not isinstance(slot, dict):
+            raise ValueError("工作时段格式不正确")
+        start, end = str(slot.get("start", "")), str(slot.get("end", ""))
+        if not (len(start) == 5 and len(end) == 5 and start[2] == ":" and end[2] == ":"):
+            raise ValueError("工作时段必须使用 HH:MM 格式")
+        try:
+            start_minutes, end_minutes = to_minutes(start), to_minutes(end)
+        except (ValueError, AttributeError):
+            raise ValueError("工作时段必须使用 HH:MM 格式") from None
+        if any(int(value[:2]) > 23 or int(value[3:]) > 59 for value in (start, end)):
+            raise ValueError("工作时段必须使用 HH:MM 格式")
+        if start_minutes >= end_minutes:
+            raise ValueError("每个工作时段的结束时间必须晚于开始时间")
+        normalized.append((start_minutes, end_minutes, start, end))
+    normalized.sort(key=lambda item: item[0])
+    if any(current[0] < previous[1] for previous, current in zip(normalized, normalized[1:])):
+        raise ValueError("工作时段不能互相重叠")
+    return ",".join(f"{start}-{end}" for _, _, start, end in normalized)
+
+
 def is_available(availability: str, start: str, end: str) -> bool:
     start_m, end_m = to_minutes(start), to_minutes(end)
     return any(a <= start_m and end_m <= b for a, b in parse_availability(availability))
@@ -342,6 +367,37 @@ def api_generate_schedule():
     with connect() as db:
         rotation = generate_schedule(db, work_date)
         return jsonify({"ok": True, "rotation_round": rotation, "schedule": schedule_payload(db, work_date)})
+
+
+@app.post("/api/employee/availability")
+def api_update_availability():
+    payload = parse_json()
+    employee_id = payload.get("employee_id")
+    work_date = payload.get("date", date.today().isoformat())
+    if not employee_id:
+        return jsonify({"ok": False, "error": "缺少员工"}), 400
+    try:
+        availability = normalize_availability_slots(payload.get("slots"))
+    except ValueError as error:
+        return jsonify({"ok": False, "error": str(error)}), 400
+    with connect() as db:
+        employee = db.execute("SELECT id, name FROM employees WHERE id=?", (employee_id,)).fetchone()
+        if not employee:
+            return jsonify({"ok": False, "error": "员工不存在"}), 404
+        if employee_id not in trained_employee_ids(db):
+            return jsonify({"ok": False, "error": "只有完成四门培训的员工可以调整工作时段"}), 403
+        db.execute("UPDATE employees SET availability=? WHERE id=?", (availability, employee_id))
+        rotation = generate_schedule(db, work_date)
+        schedule = schedule_payload(db, work_date)
+        return jsonify({
+            "ok": True,
+            "employee_id": employee_id,
+            "availability": availability,
+            "rotation_round": rotation,
+            "filled_slots": len(schedule),
+            "slot_count": sum(shift[-1] for shift in SHIFT_TEMPLATES),
+            "schedule": schedule,
+        })
 
 
 @app.post("/api/training/checkin")

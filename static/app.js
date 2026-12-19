@@ -148,7 +148,44 @@ function renderPeople() {
   const term = ($('#peopleSearch').value || '').trim().toLowerCase();
   const people = state.data.employees.filter((employee) => `${employee.name}${employee.nickname}${employee.role}`.toLowerCase().includes(term));
   $('#peopleResult').textContent = `显示 ${people.length} 人`;
-  $('#peopleGrid').innerHTML = people.map((employee) => `<article class="person-card"><div class="person-top"><span class="person-avatar">${employee.initials}</span><div><strong>${employee.name}</strong><small>${employee.nickname} · ${employee.id}</small></div></div><span class="role-pill">${employee.role}</span><div class="person-detail"><b>培训</b><span class="${employee.training_complete ? 'person-ok' : 'person-warn'}">${employee.training_completed_count} / 4 门 · ${employee.training_complete ? '已完成，可上岗' : '未完成，需先学习'}</span></div><div class="person-detail"><b>可用</b><span>${employee.availability_slots.join(' / ')}</span></div><div class="person-detail"><b>时薪</b><span>¥${employee.hourly_rate} / 小时</span></div></article>`).join('');
+  $('#peopleGrid').innerHTML = people.map((employee) => {
+    const slots = employee.availability.split(',').map((slot) => slot.split('-'));
+    const editorId = `availability-${employee.id}`;
+    return `<article class="person-card"><div class="person-top"><span class="person-avatar" aria-hidden="true">${employee.initials}</span><div><strong>${employee.name}</strong><small>${employee.nickname} · ${employee.id}</small></div></div><span class="role-pill">${employee.role}</span><div class="person-detail"><b>培训</b><span class="${employee.training_complete ? 'person-ok' : 'person-warn'}">${employee.training_completed_count} / 4 门 · ${employee.training_complete ? '已完成，可上岗' : '未完成，需先学习'}</span></div><fieldset class="availability-editor" ${employee.training_complete ? '' : 'disabled'} aria-describedby="${editorId}-hint"><legend>可工作时段</legend><div class="availability-slot-list">${slots.map((slot, index) => `<div class="availability-slot"><span class="slot-name">时段${index + 1}</span><label><span class="sr-only">${employee.name} 时段${index + 1} 开始</span><input type="time" class="availability-time" data-part="start" value="${slot[0]}" aria-label="${employee.name} 时段${index + 1} 开始"></label><span aria-hidden="true">至</span><label><span class="sr-only">${employee.name} 时段${index + 1} 结束</span><input type="time" class="availability-time" data-part="end" value="${slot[1]}" aria-label="${employee.name} 时段${index + 1} 结束"></label></div>`).join('')}</div><button type="button" class="text-button availability-save" data-employee="${employee.id}" ${employee.training_complete ? '' : 'disabled'}>保存时段</button><small class="availability-hint" id="${editorId}-hint">${employee.training_complete ? '调整后会立即重新排班' : '完成四门培训后可调整'}</small></fieldset><div class="person-detail"><b>时薪</b><span>¥${employee.hourly_rate} / 小时</span></div></article>`;
+  }).join('');
+  $$('.availability-save').forEach((button) => button.addEventListener('click', () => saveAvailability(button.dataset.employee, button.closest('.availability-editor'))));
+}
+
+function timeValueToMinutes(value) {
+  const match = /^(\d{2}):(\d{2})$/.exec(value || '');
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : null;
+}
+
+async function saveAvailability(employeeId, editor) {
+  const slots = [...editor.querySelectorAll('.availability-slot')].map((slot) => ({
+    start: slot.querySelector('[data-part="start"]').value,
+    end: slot.querySelector('[data-part="end"]').value,
+  }));
+  const parsed = slots.map((slot) => ({ ...slot, startMinutes: timeValueToMinutes(slot.start), endMinutes: timeValueToMinutes(slot.end) }));
+  if (parsed.some((slot) => slot.startMinutes === null || slot.endMinutes === null || slot.startMinutes >= slot.endMinutes)) {
+    showToast('请填写有效时段，并确保结束时间晚于开始时间');
+    return;
+  }
+  const ordered = [...parsed].sort((a, b) => a.startMinutes - b.startMinutes);
+  if (ordered.some((slot, index) => index > 0 && slot.startMinutes < ordered[index - 1].endMinutes)) {
+    showToast('工作时段不能互相重叠');
+    return;
+  }
+  try {
+    const result = await api('/api/employee/availability', { method: 'POST', body: JSON.stringify({ employee_id: employeeId, date: state.date, slots }) });
+    await loadData();
+    showToast(`已保存${employeeById(employeeId).name}的工作时段，并完成第 ${result.rotation_round} 轮排班`);
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function employeeSessions(employeeId) { return state.data.sessions.filter((session) => session.employee_id === employeeId); }
