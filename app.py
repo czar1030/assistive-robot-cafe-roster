@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Iterator
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -56,12 +58,20 @@ DEMO_TRAINED_EMPLOYEES = {"E001", "E002", "E003", "E004", "E005", "E006", "E008"
 TRAINING_SEED_VERSION = "v2-12-trained"
 
 
-def connect() -> sqlite3.Connection:
+@contextmanager
+def connect() -> Iterator[sqlite3.Connection]:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def seed_demo_training(db: sqlite3.Connection) -> None:

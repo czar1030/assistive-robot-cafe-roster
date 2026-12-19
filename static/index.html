@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">跳转到主要内容</a>
   <div class="app-shell">
     <aside class="sidebar" aria-label="主导航">
       <div class="brand-lockup">
@@ -15,12 +16,12 @@
         <div><strong>共作咖啡厅</strong><span>远程上岗中心</span></div>
       </div>
       <div class="sidebar-kicker">工作台</div>
-      <nav class="nav-list">
-        <button class="nav-item active" data-view="schedule"><span class="nav-icon" aria-hidden="true">▦</span><span>今日排班</span><b>1</b></button>
-        <button class="nav-item" data-view="time"><span class="nav-icon" aria-hidden="true">◷</span><span>上岗计时</span><b>2</b></button>
-        <button class="nav-item" data-view="training"><span class="nav-icon" aria-hidden="true">✓</span><span>培训打卡</span><b>3</b></button>
-        <button class="nav-item" data-view="people"><span class="nav-icon" aria-hidden="true">♙</span><span>员工档案</span><b>4</b></button>
-        <button class="nav-item" data-view="guide"><span class="nav-icon" aria-hidden="true">?</span><span>使用说明</span><b>5</b></button>
+      <nav class="nav-list" aria-label="工作台页面">
+        <button class="nav-item active" data-view="schedule" aria-controls="view-schedule" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span><span>今日排班</span><b aria-hidden="true">1</b></button>
+        <button class="nav-item" data-view="time" aria-controls="view-time"><span class="nav-icon" aria-hidden="true">◷</span><span>上岗计时</span><b aria-hidden="true">2</b></button>
+        <button class="nav-item" data-view="training" aria-controls="view-training"><span class="nav-icon" aria-hidden="true">✓</span><span>培训打卡</span><b aria-hidden="true">3</b></button>
+        <button class="nav-item" data-view="people" aria-controls="view-people"><span class="nav-icon" aria-hidden="true">♙</span><span>员工档案</span><b aria-hidden="true">4</b></button>
+        <button class="nav-item" data-view="guide" aria-controls="view-guide"><span class="nav-icon" aria-hidden="true">?</span><span>使用说明</span><b aria-hidden="true">5</b></button>
       </nav>
       <div class="sidebar-note">
         <div class="privacy-dot"></div>
@@ -35,8 +36,8 @@
         <div class="topbar-actions">
           <span class="live-status"><i></i><span>本地已连接</span></span>
           <button class="icon-button voice-button" id="voiceBtn" title="开始语音操作" aria-label="开始语音操作">🎙</button>
-          <button class="icon-button large-text-toggle" id="largeTextBtn" title="切换大字模式" aria-label="切换大字模式">Aa</button>
-          <button class="icon-button" id="themeBtn" title="切换深色模式" aria-label="切换深色模式">◐</button>
+          <button class="icon-button large-text-toggle" id="largeTextBtn" title="开启大字模式" aria-label="开启大字模式" aria-pressed="false">Aa</button>
+          <button class="icon-button" id="themeBtn" title="切换深色模式" aria-label="切换深色模式" aria-pressed="false">◐</button>
           <div class="user-chip" aria-label="当前身份，排班管理员"><span class="user-avatar">管</span><span class="user-name">排班管理员</span></div>
         </div>
       </header>
@@ -62,8 +63,8 @@
           <article class="summary-card accent-purple"><div class="summary-icon">♙</div><div><span>虚构员工</span><strong id="metricPeople">20<span> 人</span></strong><small>只用于本次演示与验收</small></div></article>
         </section>
 
-        <section class="view-panel active" id="view-schedule" data-panel="schedule" aria-labelledby="scheduleHeading">
-          <div class="section-header"><div><div class="section-kicker">排班引擎</div><h2 id="scheduleHeading">今日排班板</h2><p>算法只会选择覆盖完整班次的员工，每次重新排班都会轮换候选人。</p></div><div class="header-actions"><button class="btn secondary" id="refreshScheduleBtn"><span aria-hidden="true">↻</span>重新排班</button></div></div>
+        <section class="view-panel active" id="view-schedule" data-panel="schedule" role="region" aria-labelledby="scheduleHeading" aria-describedby="scheduleDescription">
+          <div class="section-header"><div><div class="section-kicker">排班引擎</div><h2 id="scheduleHeading">今日排班板</h2><p id="scheduleDescription">算法只会选择覆盖完整班次的员工，每次重新排班都会轮换候选人。</p></div><div class="header-actions"><button class="btn secondary" id="refreshScheduleBtn"><span aria-hidden="true">↻</span>重新排班</button></div></div>
           <div class="schedule-note" role="status" aria-live="polite"><span class="note-symbol">✓</span><strong>时段校验已开启</strong><span>每个班次均标注员工可工作时间，出现不匹配时会被阻止提交。</span><span id="scheduleRotationStatus">当前轮换第 0 轮，每次重新排班都会换一组候选人</span></div>
           <div class="schedule-layout">
             <div class="schedule-board" id="scheduleBoard" aria-live="polite"></div>
@@ -71,37 +72,37 @@
           </div>
         </section>
 
-        <section class="view-panel" id="view-time" data-panel="time" aria-labelledby="timeHeading">
-          <div class="section-header"><div><div class="section-kicker">上岗计时</div><h2 id="timeHeading">远程上岗记录</h2><p>今日工时实时精确到秒，预计应付按当前工时计算，实际应付只统计已结束记录。</p></div><div class="header-actions"><button class="btn secondary" id="speakTimeBtn"><span aria-hidden="true">◉</span>播报计时</button></div></div>
+        <section class="view-panel" id="view-time" data-panel="time" role="region" aria-labelledby="timeHeading" aria-describedby="timeDescription" hidden>
+          <div class="section-header"><div><div class="section-kicker">上岗计时</div><h2 id="timeHeading">远程上岗记录</h2><p id="timeDescription">今日工时实时精确到秒，预计应付按当前工时计算，实际应付只统计已结束记录。</p></div><div class="header-actions"><button class="btn secondary" id="speakTimeBtn"><span aria-hidden="true">◉</span>播报计时</button></div></div>
           <div class="time-layout">
-            <div class="timer-panel"><div class="panel-label">批量选择员工</div><div class="selection-summary"><strong id="timeSelectionCount">已选择 0 人</strong><button class="text-button" id="timeSelectEligibleBtn">选择可上岗</button></div><div class="timer-face" id="timerFace"><span class="timer-state" id="timerState">待上岗</span><strong id="timerValue">--:--:--</strong><small id="timerHint">在下方表格勾选员工后批量操作</small></div><div class="timer-actions"><button class="btn primary wide" id="startTimerBtn">▶ 批量开始上岗</button><button class="btn danger wide" id="stopTimerBtn" disabled>■ 批量结束计时</button></div><div class="timer-accessibility"><span class="access-icon">◉</span><span>语音可说“开始上岗”或“结束计时”，也可用 Tab 勾选人员。</span></div></div>
-            <div class="settlement-panel"><div class="side-panel-head"><div><span class="section-kicker">批量结算预览</span><h3 id="settlementName">已选员工的今日记录</h3></div><span class="settlement-badge" id="settlementBadge">可结算</span></div><div class="settlement-total"><span>预计应付</span><strong id="settlementTotal">¥0.00</strong><small id="settlementFormula">先在下方选择员工</small></div><div class="actual-payment"><span>实际付款</span><strong id="settlementActualPay">¥0.00</strong><small>仅统计已结束并完成结算的记录</small></div><div class="breakdown"><div><span>已计工时</span><strong id="settlementSeconds">00:00:00</strong></div><div><span>选中人数</span><strong id="settlementRate">0 人</strong></div><div><span>结算规则</span><strong>按实际秒数计</strong></div></div><div class="pay-note"><span>✓</span><span>全员表会每秒刷新今日工时。进行中的员工显示预计应付，结束计时后转入实际应付。</span></div></div>
+            <div class="timer-panel"><div class="panel-label">批量选择员工</div><div class="selection-summary"><strong id="timeSelectionCount" aria-live="polite">已选择 0 人</strong><button class="text-button" id="timeSelectEligibleBtn">选择可上岗</button></div><div class="timer-face" id="timerFace" role="region" aria-label="上岗计时状态"><span class="timer-state" id="timerState" aria-live="polite">待上岗</span><strong id="timerValue" aria-label="累计工时 0 小时 0 分 0 秒">--:--:--</strong><small id="timerHint">在下方表格勾选员工后批量操作</small></div><div class="timer-actions"><button class="btn primary wide" id="startTimerBtn">▶ 批量开始上岗</button><button class="btn danger wide" id="stopTimerBtn" disabled>■ 批量结束计时</button></div><div class="timer-accessibility"><span class="access-icon" aria-hidden="true">◉</span><span>语音可说“开始上岗”或“结束计时”，也可用 Tab 勾选人员。</span></div></div>
+            <div class="settlement-panel"><div class="side-panel-head"><div><span class="section-kicker">批量结算预览</span><h3 id="settlementName">已选员工的今日记录</h3></div><span class="settlement-badge" id="settlementBadge" role="status" aria-live="polite">可结算</span></div><div class="settlement-total"><span>预计应付</span><strong id="settlementTotal">¥0.00</strong><small id="settlementFormula">先在下方选择员工</small></div><div class="actual-payment"><span>实际付款</span><strong id="settlementActualPay">¥0.00</strong><small>仅统计已结束并完成结算的记录</small></div><div class="breakdown"><div><span>已计工时</span><strong id="settlementSeconds">00:00:00</strong></div><div><span>选中人数</span><strong id="settlementRate">0 人</strong></div><div><span>结算规则</span><strong>按实际秒数计</strong></div></div><div class="pay-note"><span aria-hidden="true">✓</span><span>全员表会每秒刷新今日工时。进行中的员工显示预计应付，结束计时后转入实际应付。</span></div></div>
           </div>
-          <div class="table-panel roster-panel"><div class="table-heading"><div><span class="section-kicker">全员上岗表</span><h3>选择员工后批量开始或结束</h3></div><span class="table-meta" id="timeRosterMeta">已选 0 人 · 今日 0 条记录</span></div><div class="table-scroll"><table><caption class="sr-only">全员上岗计时与结算</caption><thead><tr><th><input type="checkbox" id="selectAllTime" aria-label="选择全部员工"></th><th>员工</th><th>培训状态</th><th>今日工时</th><th>预计应付</th><th>实际应付</th><th>状态</th></tr></thead><tbody id="timeRosterTable"></tbody></table></div></div>
-          <div class="table-panel"><div class="table-heading"><div><span class="section-kicker">记录明细</span><h3>近期上岗记录</h3></div><span class="table-meta" id="sessionMeta">本日 0 条记录</span></div><div class="table-scroll"><table><caption class="sr-only">近期上岗记录和结算金额</caption><thead><tr><th>员工</th><th>开始</th><th>结束</th><th>时长</th><th>实际应付</th><th>状态</th></tr></thead><tbody id="sessionTable"></tbody></table></div></div>
+          <div class="table-panel roster-panel"><div class="table-heading"><div><span class="section-kicker">全员上岗表</span><h3 id="rosterHeading">选择员工后批量开始或结束</h3></div><span class="table-meta" id="timeRosterMeta" aria-live="polite">已选 0 人 · 今日 0 条记录</span></div><div class="table-scroll"><table aria-labelledby="rosterHeading"><caption class="sr-only">全员上岗计时与结算</caption><thead><tr><th scope="col"><input type="checkbox" id="selectAllTime" aria-label="选择全部已完成培训的员工"></th><th scope="col">员工</th><th scope="col">培训状态</th><th scope="col">今日工时</th><th scope="col">预计应付</th><th scope="col">实际应付</th><th scope="col">状态</th></tr></thead><tbody id="timeRosterTable"></tbody></table></div></div>
+          <div class="table-panel"><div class="table-heading"><div><span class="section-kicker">记录明细</span><h3 id="sessionHeading">近期上岗记录</h3></div><span class="table-meta" id="sessionMeta" aria-live="polite">本日 0 条记录</span></div><div class="table-scroll"><table aria-labelledby="sessionHeading"><caption class="sr-only">近期上岗记录和结算金额</caption><thead><tr><th scope="col">员工</th><th scope="col">开始</th><th scope="col">结束</th><th scope="col">时长</th><th scope="col">实际应付</th><th scope="col">状态</th></tr></thead><tbody id="sessionTable"></tbody></table></div></div>
         </section>
 
-        <section class="view-panel" id="view-training" data-panel="training" aria-labelledby="trainingHeading">
+        <section class="view-panel" id="view-training" data-panel="training" role="region" aria-labelledby="trainingHeading" hidden>
           <div class="section-header"><div><div class="section-kicker">在线培训</div><h2 id="trainingHeading">先学会，再上岗</h2><p>培训打卡绑定员工，管理员能看到完成时间，员工也能用语音听到课程要点。</p></div><div class="header-actions"><button class="btn secondary" id="speakTrainingBtn"><span aria-hidden="true">◉</span>播报课程</button></div></div>
-          <div class="training-layout"><div class="training-progress-panel"><div class="progress-ring"><strong id="trainingPercent">100%</strong><span>已完成</span></div><div class="training-employee-picker"><span class="section-kicker">选择员工</span><label class="sr-only" for="trainingEmployee">选择培训员工</label><select id="trainingEmployee" class="employee-select"></select><h3 id="trainingEmployeeName">林澈</h3><p id="trainingProgressText">已完成 4 / 4 门必修课</p><div class="progress-bar"><i id="trainingProgressBar" style="width:100%"></i></div><small class="training-lock-note" id="trainingLockNote">四门课程完成后才允许排班和上岗</small></div></div><div class="training-list" id="trainingList"></div></div>
+          <div class="training-layout"><div class="training-progress-panel"><div class="progress-ring" id="trainingProgressRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="培训完成度 100%"><strong id="trainingPercent">100%</strong><span aria-hidden="true">已完成</span></div><div class="training-employee-picker"><span class="section-kicker">选择员工</span><label class="sr-only" for="trainingEmployee">选择培训员工</label><select id="trainingEmployee" class="employee-select"></select><h3 id="trainingEmployeeName">林澈</h3><p id="trainingProgressText" aria-live="polite">已完成 4 / 4 门必修课</p><div class="progress-bar" role="progressbar" aria-labelledby="trainingProgressText" aria-valuemin="0" aria-valuemax="4" aria-valuenow="4"><i id="trainingProgressBar" style="width:100%"></i></div><small class="training-lock-note" id="trainingLockNote">四门课程完成后才允许排班和上岗</small></div></div><div class="training-list" id="trainingList" aria-live="polite"></div></div>
         </section>
 
-        <section class="view-panel" id="view-people" data-panel="people" aria-labelledby="peopleHeading">
+        <section class="view-panel" id="view-people" data-panel="people" role="region" aria-labelledby="peopleHeading" hidden>
           <div class="section-header"><div><div class="section-kicker">员工档案</div><h2 id="peopleHeading">20 位虚构员工</h2><p>只展示岗位、可工作时段和培训状态，不采集真实员工身份信息。</p></div></div>
           <div class="people-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="peopleSearch" type="search" placeholder="搜索姓名或岗位" aria-label="搜索姓名或岗位"></label><span class="filter-result" id="peopleResult">显示 20 人</span></div><div class="people-grid" id="peopleGrid"></div>
         </section>
 
-        <section class="view-panel" id="view-guide" data-panel="guide" aria-labelledby="guideHeading">
+        <section class="view-panel" id="view-guide" data-panel="guide" role="region" aria-labelledby="guideHeading" hidden>
           <div class="section-header"><div><div class="section-kicker">上手说明</div><h2 id="guideHeading">5 分钟看懂怎么用</h2><p>这是本项目的简明说明书，演示时可以按下面的顺序走一遍。</p></div><div class="header-actions"><button class="btn primary" id="speakGuideBtn"><span aria-hidden="true">◉</span>朗读说明</button></div></div>
           <div class="guide-grid"><article class="guide-step"><div class="guide-num">01</div><div><h3>生成今日排班</h3><p>进入“今日排班”，选择工作日，点击“重新排班”。系统会按照岗位需要、员工可工作时段和轮换轮次生成 8 个岗位。</p></div></article><article class="guide-step"><div class="guide-num">02</div><div><h3>确认培训打卡</h3><p>进入“培训打卡”，在课程卡片上点击“完成打卡”。课程完成状态会写入数据库，并同步到选中员工。</p></div></article><article class="guide-step"><div class="guide-num">03</div><div><h3>记录上岗时间</h3><p>进入“上岗计时”，选择员工后点击“开始上岗”。全员表工时实时精确到秒，结束时点击“结束计时”后生成实际应付。</p></div></article><article class="guide-step"><div class="guide-num">04</div><div><h3>用语音打开工作台</h3><p>顶部麦克风可以听懂“打开上岗计时”“打开培训打卡”“给我打开员工档案”“查看项目说明”和“切换深色模式”等自然说法。</p></div></article><article class="guide-step"><div class="guide-num">05</div><div><h3>用键盘和读屏</h3><p>所有按钮、表格和状态都有清晰的标签，Tab 可以顺序操作，页面变化会通过 aria-live 区域播报。</p></div></article><aside class="guide-callout"><span class="callout-icon">i</span><div><strong>演示建议</strong><p>先展示排班时段校验，再点击两轮重新排班观察人员轮换，最后开始并结束一次计时。这样能覆盖验收的三条核心能力。</p></div></aside></div>
         </section>
       </main>
     </div>
   </div>
-  <nav class="mobile-nav" aria-label="移动端导航"><button class="mobile-nav-item active" data-view="schedule"><span>▦</span><small>排班</small></button><button class="mobile-nav-item" data-view="time"><span>◷</span><small>计时</small></button><button class="mobile-nav-item" data-view="training"><span>✓</span><small>培训</small></button><button class="mobile-nav-item" data-view="people"><span>♙</span><small>员工</small></button><button class="mobile-nav-item" data-view="guide"><span>?</span><small>说明</small></button></nav>
-  <div class="sr-live" id="srLive" aria-live="polite" aria-atomic="true"></div>
+  <nav class="mobile-nav" aria-label="移动端导航"><button class="mobile-nav-item active" data-view="schedule" aria-controls="view-schedule" aria-current="page" aria-label="今日排班"><span aria-hidden="true">▦</span><small>排班</small></button><button class="mobile-nav-item" data-view="time" aria-controls="view-time" aria-label="上岗计时"><span aria-hidden="true">◷</span><small>计时</small></button><button class="mobile-nav-item" data-view="training" aria-controls="view-training" aria-label="培训打卡"><span aria-hidden="true">✓</span><small>培训</small></button><button class="mobile-nav-item" data-view="people" aria-controls="view-people" aria-label="员工档案"><span aria-hidden="true">♙</span><small>员工</small></button><button class="mobile-nav-item" data-view="guide" aria-controls="view-guide" aria-label="使用说明"><span aria-hidden="true">?</span><small>说明</small></button></nav>
+  <div class="sr-live" id="srLive" role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="voice-dialog" id="voiceDialog" role="dialog" aria-modal="true" aria-labelledby="voiceDialogTitle" hidden><div class="voice-card"><button class="dialog-close" id="closeVoiceBtn" aria-label="关闭语音操作">×</button><div class="voice-orb" id="voiceOrb">🎙</div><h2 id="voiceDialogTitle">请说出操作</h2><p id="voiceStatus">可以说“打开上岗计时”“打开培训打卡”“给我打开员工档案”“查看项目说明”或“切换深色模式”。</p><div class="voice-transcript" id="voiceTranscript">等待语音输入</div><div class="voice-actions"><button class="btn secondary" id="voiceRetryBtn">再次聆听</button><button class="btn primary" id="voiceSpeakHelpBtn">播报指令</button></div></div></div>
+  <div class="voice-dialog" id="voiceDialog" role="dialog" aria-modal="true" aria-labelledby="voiceDialogTitle" aria-describedby="voiceStatus" aria-hidden="true" hidden><div class="voice-card"><button class="dialog-close" id="closeVoiceBtn" aria-label="关闭语音操作">×</button><div class="voice-orb" id="voiceOrb" aria-hidden="true">🎙</div><h2 id="voiceDialogTitle">请说出操作</h2><p id="voiceStatus" role="status" aria-live="polite">可以说“打开上岗计时”“打开培训打卡”“给我打开员工档案”“查看项目说明”或“切换深色模式”。</p><div class="voice-transcript" id="voiceTranscript" role="status" aria-live="polite">等待语音输入</div><div class="voice-actions"><button class="btn secondary" id="voiceRetryBtn">再次聆听</button><button class="btn primary" id="voiceSpeakHelpBtn">播报指令</button></div></div></div>
   <script src="/static/app.js"></script>
 </body>
 </html>
