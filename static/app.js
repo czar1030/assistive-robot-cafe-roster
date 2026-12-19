@@ -470,7 +470,7 @@ function startRecognition() {
         $('#voiceTranscript').textContent = fallbackText;
         $('#voiceStatus').textContent = `已识别“${fallbackText}”，正在执行`;
         executeVoiceCommand(fallbackText);
-        state.voiceRestartTimer = window.setTimeout(() => startRecognition(), 450);
+        if (state.voiceActive) state.voiceRestartTimer = window.setTimeout(() => startRecognition(), 450);
         return;
       }
       $('#voiceStatus').textContent = '可以继续说下一条操作';
@@ -504,6 +504,8 @@ function startRecognition() {
 function executeVoiceCommand(text) {
   const lower = normalizeVoiceText(text);
   const mentionedEmployee = voiceEmployeeFromText(lower);
+  const keepVoiceDialogOpen = voiceHas(lower, '再次聆听', '重听', '播报指令', '语音帮助');
+  if (voiceCommandScore(lower) > 0 && !keepVoiceDialogOpen) closeVoiceDialog();
   if (voiceHas(lower, '关闭语音', '结束语音')) { closeVoiceDialog(); return; }
   if (voiceHas(lower, '再次聆听', '重听')) { startRecognition(); return; }
   if (voiceHas(lower, '播报指令', '语音帮助')) { speak(voiceHelpText()); return; }
