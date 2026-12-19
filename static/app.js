@@ -182,7 +182,8 @@ async function saveAvailability(employeeId, editor) {
   try {
     const result = await api('/api/employee/availability', { method: 'POST', body: JSON.stringify({ employee_id: employeeId, date: state.date, slots }) });
     await loadData();
-    showToast(`已保存${employeeById(employeeId).name}的工作时段，并完成第 ${result.rotation_round} 轮排班`);
+    const coverage = result.filled_slots === result.slot_count ? '排班已排满' : `当前排班 ${result.filled_slots}/${result.slot_count}，请检查其他员工时段`;
+    showToast(`已保存${employeeById(employeeId).name}的工作时段，并完成第 ${result.rotation_round} 轮排班。${coverage}`);
   } catch (error) {
     showToast(error.message);
   }
